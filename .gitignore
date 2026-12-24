@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# Database
+database/
+
+# Runtime outputs
+logs/
+alerts/
+output/
+reports/
+screenshots/
+videos/
+
+# Models and datasets
+*.pt
+weights/
+models/
+runs/
+dataset/images/
+dataset/labels/
+
+# Unnecessary files
+Arrays.py
+.DS_Store
+Thumbs.db

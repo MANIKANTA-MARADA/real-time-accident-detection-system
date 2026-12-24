@@ -1,0 +1,111 @@
+# ============================================================
+# Real-Time Accident Detection System - Master Configuration
+# Edit this file to change behaviour. No code changes needed.
+# Secrets (API keys, passwords) go in .env, NOT here.
+# ============================================================
+
+model:
+  # Path to YOLO weights. If the file does not exist, ultralytics
+  # auto-downloads official models (yolov8n.pt, yolov8s.pt, ...).
+  # After training your own accident model, point this to:
+  #   weights/accident_best.pt
+  vehicle_weights: "yolov8n.pt"
+  # Optional custom-trained accident model. Leave "" to disable and
+  # rely on collision heuristics only (hybrid mode still works).
+  accident_weights: ""
+  confidence_threshold: 0.35
+  iou_threshold: 0.5
+  # COCO class ids treated as vehicles: car, motorcycle, bus, truck (+person for pedestrians)
+  vehicle_classes: [2, 3, 5, 7]
+  track_persons: true
+  device: "auto"            # auto | cpu | cuda | 0 (gpu index)
+  image_size: 640
+
+input:
+  # source_type: webcam | usb | ip | rtsp | file
+  source_type: "webcam"
+  # webcam/usb -> integer camera index (0 = default laptop cam, 1 = USB cam)
+  camera_index: 0
+  # ip/rtsp -> full stream URL, e.g. "rtsp://user:pass@192.168.1.10:554/stream1"
+  camera_url: ""
+  # file -> path to a recorded video (mp4/avi/mkv), e.g. "videos/traffic.mp4"
+  video_path: ""
+  # Resize processing width (keeps aspect ratio). 0 = original size.
+  process_width: 960
+  # Skip N frames between detections (0 = every frame). Raise on slow CPUs.
+  frame_skip: 0
+  # Loop file playback for demos
+  loop_video: false
+  # Auto-reconnect attempts for live cameras
+  reconnect_attempts: 5
+  reconnect_delay_sec: 3
+
+accident:
+  # --- Heuristic collision detection (works with pretrained YOLO) ---
+  # Two vehicle boxes overlapping more than this IoU -> possible collision
+  overlap_iou: 0.18
+  # Speed drop ratio that counts as "sudden stop" (0.6 = lost 60% of speed)
+  sudden_stop_ratio: 0.6
+  # Minimum speed (px/frame) a vehicle must have had to qualify for sudden-stop
+  min_active_speed: 4.0
+  # Sudden direction/acceleration change threshold (px/frame^2)
+  accel_jerk_threshold: 12.0
+  # Frames a stopped-after-impact vehicle must remain still
+  stationary_frames: 20
+  # Evidence score needed to declare accident (each signal adds points)
+  score_threshold: 3
+  # Seconds to wait before the same area can trigger another alert
+  cooldown_sec: 30
+  # Custom accident-model confidence needed for direct detection
+  model_confidence: 0.5
+  # Seconds of video saved before/after an accident event
+  clip_pre_sec: 5
+  clip_post_sec: 5
+
+location:
+  # Fixed camera installation location (used in alerts).
+  camera_name: "Junction Camera 01"
+  latitude: 16.5062
+  longitude: 80.6480
+  address: "NH-16, Vijayawada, Andhra Pradesh"
+  # If a Google Maps API key exists in .env, a live reverse-geocode is done;
+  # otherwise this static address + a maps link are used (offline mock).
+  use_google_maps: false
+
+alerts:
+  enabled: true
+  # Modes: "auto" (use real APIs if configured, else mock), "mock", "off"
+  mode: "mock"
+  min_seconds_between_alerts: 60
+  send_email: true
+  send_sms: true
+  # Recipients (police station / hospital). Comma-separated.
+  email_recipients: "police-station@example.com, hospital@example.com"
+  sms_recipients: "+919000000001, +919000000002"
+
+database:
+  path: "database/accidents.db"
+
+output:
+  base_dir: "output"
+  screenshots_dir: "screenshots"
+  videos_dir: "videos"
+  alerts_dir: "alerts"
+  reports_dir: "reports"
+  save_annotated_video: false     # record full annotated session video
+  display_window: true            # show live OpenCV window (set false on servers)
+
+logging:
+  dir: "logs"
+  level: "INFO"                   # DEBUG | INFO | WARNING | ERROR
+  max_bytes: 5242880              # 5 MB per file before rotation
+  backup_count: 3
+
+training:
+  data_yaml: "dataset/data.yaml"
+  epochs: 50
+  batch: 8
+  image_size: 640
+  base_model: "yolov8n.pt"
+  project_dir: "models"
+  run_name: "accident_yolo"

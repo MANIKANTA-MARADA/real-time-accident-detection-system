@@ -1,0 +1,16 @@
+# Real-Time Accident Detection System - Dependencies
+# Install:  pip install -r requirements.txt
+# NOTE: For NVIDIA GPU support, install torch with CUDA FIRST (see README section 4),
+#       then run this file. Otherwise the CPU build of torch installs automatically.
+
+ultralytics>=8.2.0          # YOLOv8 detection + ByteTrack tracking + training
+opencv-python>=4.9.0        # Video capture, frame processing, drawing
+numpy>=1.26.0
+PyYAML>=6.0                 # config.yaml parsing
+python-dotenv>=1.0.0        # .env secrets loading
+streamlit>=1.35.0           # Dashboard
+pandas>=2.2.0               # Dashboard tables / stats
+plotly>=5.20.0              # Dashboard charts
+twilio>=9.0.0               # SMS alerts (optional - mock used if not configured)
+requests>=2.31.0            # Geocoding / reverse-geocode APIs
+lapx>=0.5.5                 # Assignment solver used by ByteTrack tracker

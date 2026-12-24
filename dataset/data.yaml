@@ -1,0 +1,10 @@
+# YOLO dataset definition for accident model training.
+# Paths are relative to this file.
+path: .
+train: images/train
+val: images/val
+
+# Classes for the accident model
+names:
+  0: accident
+  1: vehicle
